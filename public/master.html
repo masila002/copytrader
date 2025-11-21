@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deriv Copy Trader - Master</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        color: white;
+        margin-bottom: 30px;
+      }
+
+      header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .card h2 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.5em;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        color: #555;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 0.95em;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+        font-family: inherit;
+      }
+
+      input[type="text"]:focus,
+      input[type="password"]:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        background: #f8f9ff;
+      }
+
+      input[type="text"].readonly {
+        background: #f5f5f5;
+        cursor: not-allowed;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9em;
+      }
+
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: 100%;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-danger {
+        background: #ff6b6b;
+        color: white;
+        width: auto;
+      }
+
+      .btn-danger:hover {
+        background: #ff5252;
+        transform: translateY(-2px);
+      }
+
+      .btn-copy {
+        background: #4ecdc4;
+        color: white;
+        padding: 8px 16px;
+        font-size: 0.9em;
+        width: auto;
+      }
+
+      .btn-copy:hover {
+        background: #45b8af;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+      }
+
+      .status-connected {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-disconnected {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .status-connecting {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+        font-size: 0.95em;
+      }
+
+      .info-row:last-child {
+        border-bottom: none;
+      }
+
+      .info-label {
+        color: #666;
+        font-weight: 500;
+      }
+
+      .info-value {
+        color: #333;
+        font-weight: 600;
+      }
+
+      .trades-container {
+        margin-top: 15px;
+        max-height: 300px;
+        overflow-y: auto;
+        background: #f9f9f9;
+        border-radius: 6px;
+        padding: 12px;
+      }
+
+      .trade-item {
+        background: white;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-left: 4px solid #667eea;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+
+      .trade-item strong {
+        color: #667eea;
+      }
+
+      .message {
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+        font-size: 0.95em;
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+      }
+
+      .message.info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .button-group button {
+        flex: 1;
+      }
+
+      .spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin: 15px 0;
+      }
+
+      .stat-item {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .stat-item .value {
+        font-size: 2em;
+        font-weight: bold;
+      }
+
+      .stat-item .label {
+        font-size: 0.9em;
+        opacity: 0.9;
+        margin-top: 5px;
+      }
+
+      @media (max-width: 768px) {
+        header h1 {
+          font-size: 1.8em;
+        }
+
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+
+        button {
+          padding: 10px 20px;
+          font-size: 0.95em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1> Master Trader</h1>
+        <p>Control your copy-trading session</p>
+      </header>
+
+      <div id="message" style="display: none"></div>
+
+      <div class="cards-grid">
+        <!-- Registration Card -->
+        <div class="card" id="registrationCard">
+          <h2>🔌 Connect Account</h2>
+          <div class="input-group">
+            <label for="token">Deriv API Token:</label>
+            <textarea
+              id="token"
+              placeholder="Paste your Deriv API token here..."
+            ></textarea>
+            <small style="color: #999; display: block; margin-top: 5px"
+              >Get your token from Deriv account settings</small
+            >
+          </div>
+          <button class="btn-primary" id="registerBtn" onclick="registerMaster()">
+            Connect Master Account
+          </button>
+        </div>
+
+        <!-- Auto-Copy Channel ID Card -->
+        <div class="card" id="channelIdCard" style="display: none; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+          <h2 style="color: white;">✅ Trading Session Active</h2>
+          <p style="color: rgba(255,255,255,0.9); margin-bottom: 15px; font-size: 0.95em;">
+            Your trading session is ready! Followers can connect simply by entering their Deriv token. 
+            The system will automatically detect and connect them to you.
+          </p>
+          <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px; margin-top: 15px;">
+            <div style="color: rgba(255,255,255,0.8); font-size: 0.9em; margin-bottom: 5px;">Your Session Info:</div>
+            <div style="color: white; font-weight: bold; font-family: monospace; word-break: break-all;">
+              Channel ID: <span id="channelIdDisplay">-</span>
+            </div>
+          </div>
+          <p style="color: rgba(255,255,255,0.7); margin-top: 15px; font-size: 0.85em; text-align: center;">
+            ℹ️ No need to share this - followers connect automatically!
+          </p>
+        </div>
+
+        <!-- Status Card -->
+        <div class="card" id="statusCard" style="display: none">
+          <h2> Status</h2>
+          <div id="statusBadge" class="status-badge"></div>
+
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="value" id="followerCount">0</div>
+              <div class="label">Followers</div>
+            </div>
+            <div class="stat-item">
+              <div class="value" id="tradeCount">0</div>
+              <div class="label">Trades</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 15px">
+            <div class="info-row">
+              <span class="info-label">Master ID:</span>
+              <span class="info-value" id="masterIdDisplay">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Channel ID:</span>
+              <span class="info-value" id="channelIdDisplay">-</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Connection:</span>
+              <span class="info-value" id="connectionStatus">Disconnected</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Last Error:</span>
+              <span class="info-value" id="lastError">-</span>
+            </div>
+          </div>
+
+          <button class="btn-danger" onclick="disconnectMaster()" style="margin-top: 15px">
+            Disconnect
+          </button>
+        </div>
+
+        <!-- Channel ID Card -->
+        <div class="card" id="channelCard" style="display: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+          <h2 style="color: white;">🔗 Your Channel ID</h2>
+          <p style="color: rgba(255,255,255,0.9); margin-bottom: 15px; font-size: 0.95em">
+            <strong>Share this exact Channel ID with your followers:</strong>
+          </p>
+          <div class="input-group" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+            <input
+              type="text"
+              id="channelIdInput"
+              class="readonly"
+              readonly
+              style="font-size: 1.2em; font-weight: bold; text-align: center; border: 2px solid #667eea; padding: 10px;"
+            />
+          </div>
+          <button class="btn-copy" onclick="copyToClipboard('channelIdInput')" style="background: white; color: #667eea; font-weight: bold;">
+             📋 Copy Channel ID
+          </button>
+          <p style="color: rgba(255,255,255,0.8); margin-top: 10px; font-size: 0.9em">
+            ⚠️ Make sure followers enter this ID exactly (case-sensitive)
+          </p>
+        </div>
+
+        <!-- Recent Trades Card -->
+        <div class="card" id="tradesCard" style="display: none">
+          <h2> Recent Trades</h2>
+          <div id="tradesContainer" class="trades-container">
+            <p style="color: #999; text-align: center; padding: 20px">
+              No trades yet
+            </p>
+          </div>
+          <button
+            class="btn-primary"
+            onclick="refreshTrades()"
+            style="margin-top: 15px"
+          >
+             Refresh
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentMasterId = null;
+      let currentChannelId = null;
+      let statusUpdateInterval = null;
+
+      // Load session from localStorage on page load
+      function loadSession() {
+        const savedMasterId = localStorage.getItem("masterMasterId");
+        const savedChannelId = localStorage.getItem("masterChannelId");
+
+        if (savedMasterId && savedChannelId) {
+          currentMasterId = savedMasterId;
+          currentChannelId = savedChannelId;
+
+          // Show loading message
+          console.log(`Restoring session: ${currentMasterId}`);
+          showMessage(`Restoring your session...`, "info");
+
+          // Verify the session still exists on the server
+          fetch(`/api/master/${currentMasterId}`)
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.masterId) {
+                // Session is valid, restore the UI
+                console.log("Session restored successfully!");
+                showMessage(`Session restored! Welcome back.`, "success");
+                
+                document.getElementById("registrationCard").style.display = "none";
+                document.getElementById("channelIdCard").style.display = "block";
+                document.getElementById("statusCard").style.display = "block";
+                document.getElementById("tradesCard").style.display = "block";
+
+                // Display channel ID
+                document.getElementById("channelIdDisplay").textContent = currentChannelId;
+
+                // Start status updates
+                updateStatus();
+                statusUpdateInterval = setInterval(updateStatus, 2000);
+              } else {
+                // Session expired, clear localStorage
+                console.log("Session expired on server");
+                clearSession();
+                showMessage(`Session expired. Please connect again.`, "info");
+              }
+            })
+            .catch((err) => {
+              console.log("Error restoring session:", err);
+              clearSession();
+            });
+        }
+      }
+
+      // Save session to localStorage
+      function saveSession() {
+        localStorage.setItem("masterMasterId", currentMasterId);
+        localStorage.setItem("masterChannelId", currentChannelId);
+      }
+
+      // Clear session from localStorage
+      function clearSession() {
+        localStorage.removeItem("masterMasterId");
+        localStorage.removeItem("masterChannelId");
+        currentMasterId = null;
+        currentChannelId = null;
+      }
+
+      function showMessage(message, type = "info") {
+        const messageEl = document.getElementById("message");
+        messageEl.textContent = message;
+        messageEl.className = `message ${type}`;
+        messageEl.style.display = "block";
+        setTimeout(() => {
+          messageEl.style.display = "none";
+        }, 5000);
+      }
+
+      async function registerMaster() {
+        const token = document.getElementById("token").value.trim();
+
+        if (!token) {
+          showMessage("Please enter your Deriv API token", "error");
+          return;
+        }
+
+        const btn = document.getElementById("registerBtn");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>Connecting...';
+
+        try {
+          const response = await fetch("/api/master/register", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ token }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || data.details || "Registration failed");
+          }
+
+          currentMasterId = data.masterId;
+          currentChannelId = data.channelId;
+
+          // Save session to localStorage
+          saveSession();
+
+          showMessage(
+            `✅ Connected! Ready for followers to join.`,
+            "success"
+          );
+
+          // Hide registration card, show status cards
+          document.getElementById("registrationCard").style.display = "none";
+          document.getElementById("channelIdCard").style.display = "block";
+          document.getElementById("statusCard").style.display = "block";
+          document.getElementById("tradesCard").style.display = "block";
+
+          // Display channel ID
+          document.getElementById("channelIdDisplay").textContent = currentChannelId;
+
+          // Start status updates
+          updateStatus();
+          statusUpdateInterval = setInterval(updateStatus, 2000);
+        } catch (error) {
+          showMessage(`Error: ${error.message}`, "error");
+          btn.disabled = false;
+          btn.innerHTML = "Connect Master Account";
+        }
+      }
+
+      async function updateStatus() {
+        if (!currentMasterId) return;
+
+        try {
+          const response = await fetch(`/api/master/${currentMasterId}`);
+          const data = await response.json();
+
+          if (response.ok) {
+            // Update badge
+            const badge = document.getElementById("statusBadge");
+            if (data.isConnected) {
+              badge.className = "status-badge status-connected";
+              badge.textContent = "🟢 Connected";
+            } else {
+              badge.className = "status-badge status-disconnected";
+              badge.textContent = "🔴 Disconnected";
+            }
+
+            // Update info
+            document.getElementById("followerCount").textContent = data.followersCount;
+            document.getElementById("tradeCount").textContent = data.tradesCount;
+            document.getElementById("masterIdDisplay").textContent = currentMasterId;
+            document.getElementById("channelIdDisplay").textContent = currentChannelId;
+            document.getElementById("connectionStatus").textContent = data.isConnected
+              ? "Connected"
+              : "Disconnected";
+            document.getElementById("lastError").textContent = data.lastError
+              ? `${data.lastError} (${data.reconnectAttempts} attempts)`
+              : "-";
+
+            // Update trades
+            if (data.lastTrades && data.lastTrades.length > 0) {
+              const tradesContainer = document.getElementById("tradesContainer");
+              tradesContainer.innerHTML = data.lastTrades
+                .reverse()
+                .map(
+                  (trade) => `
+                <div class="trade-item">
+                  <strong>${trade.symbol}</strong> - ${trade.contractType}
+                  <br/>
+                  Amount: $${trade.amount} | Duration: ${trade.duration}${trade.durationUnit}
+                </div>
+              `
+                )
+                .join("");
+            }
+          }
+        } catch (error) {
+          console.error("Error updating status:", error);
+        }
+      }
+
+      async function refreshTrades() {
+        if (!currentMasterId) return;
+
+        try {
+          const response = await fetch(`/api/master/${currentMasterId}/trades`);
+          const data = await response.json();
+
+          if (response.ok && data.trades.length > 0) {
+            const tradesContainer = document.getElementById("tradesContainer");
+            tradesContainer.innerHTML = data.trades
+              .reverse()
+              .map(
+                (trade) => `
+              <div class="trade-item">
+                <strong>${trade.symbol}</strong> - ${trade.contractType}
+                <br/>
+                Amount: $${trade.amount} | Duration: ${trade.duration}${trade.durationUnit}
+                <br/>
+                <small>${new Date(trade.timestamp).toLocaleTimeString()}</small>
+              </div>
+            `
+              )
+              .join("");
+          }
+        } catch (error) {
+          showMessage(`Error: ${error.message}`, "error");
+        }
+      }
+
+      function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        element.select();
+        document.execCommand("copy");
+        showMessage(" Copied to clipboard!", "success");
+      }
+
+      async function disconnectMaster() {
+        if (!currentMasterId) return;
+
+        if (
+          !confirm(
+            "Are you sure you want to disconnect? All followers will be disconnected."
+          )
+        ) {
+          return;
+        }
+
+        try {
+          // Clear session immediately for instant UI update
+          clearSession();
+          
+          // Hide status cards and show registration form
+          document.getElementById("statusCard").style.display = "none";
+          document.getElementById("channelIdCard").style.display = "none";
+          document.getElementById("tradesCard").style.display = "none";
+          document.getElementById("registrationCard").style.display = "block";
+          
+          // Reset form
+          document.getElementById("token").value = "";
+          
+          showMessage("Disconnected successfully", "success");
+          clearInterval(statusUpdateInterval);
+          
+          // Notify server to clean up (async, don't wait)
+          const masterId = currentMasterId;
+          setTimeout(() => {
+            fetch(`/api/master/${masterId}/disconnect`, {
+              method: "POST",
+            }).catch(() => {
+              // Ignore errors - client is already disconnected
+            });
+          }, 500);
+        } catch (error) {
+          showMessage(`Error: ${error.message}`, "error");
+        }
+      }
+
+      // Load session on page load
+      window.addEventListener("load", () => {
+        console.log("Master UI loaded, checking for saved session...");
+        loadSession();
+      });
+    </script>
+  </body>
+</html>
